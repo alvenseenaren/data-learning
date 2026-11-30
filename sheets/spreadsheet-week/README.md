@@ -31,7 +31,7 @@ Practice in Google Sheets on the same dataset as the entry test: [`hiring_funnel
 **Notes**
 - Dates are numbers (days since 30.12.1899), so `+` works on them.
 - A stray empty row inside the data gave 61 instead of 60. Always check totals.
-- 16 of 60 applications came on weekends: a fact → meaning → action example (someone should check the inbox on Mondays first).
+- 16 of 60 applications came on weekends. Practised writing conclusions as fact → meaning → action.
 - Application date is not hire date. For "hires in Q3" you need the hire date.
 
 ## Day 3: FILTER, SORTN, pivot tables, funnel (2026-11-30)
