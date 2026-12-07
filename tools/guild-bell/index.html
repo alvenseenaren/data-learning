@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Колокол гильдии</title>
+<meta name="claude:search" content="Таймер-квест в морском фэнтези-стиле: ограниченный привал на сторонние идеи, потом учебный блок из двух смен по 50 минут с перерывом. Большое кольцо-штурвал показывает оставшееся время, в конце звучит колокол. Похоже на помидорный таймер с игровым сюжетом.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: игровой, бодрый, но без шума — один таймер, одно поручение
+   IDEA: корабельный колокол и штурвал в гавани гильдии
+   PICTURE: большое кольцо-штурвал с оставшимся временем
+   COLOUR/TYPE: глубокое море + парусный белый + коралловый акцент; Cinzel для заголовков, Nunito для текста
+   LAYOUT: одна колонка: заголовок, штурвал, управление, поручение */
+:root{color-scheme:light dark;--bg:light-dark(#e8f1ef,#0a2a31);--sea:light-dark(#0d4a55,#0d3b45);--ink:light-dark(#0b2228,#eaf4f1);--soft:light-dark(#4b6b70,#9fc0bf);--card:light-dark(#ffffff,#123f48);--acc:#e4572e;--ring:light-dark(#cfe2df,#1c525c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit}
+button{min-height:44px;border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer;font-weight:700}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:620px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px 48px;display:grid;gap:22px}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:6px 0 0;color:var(--soft)}
+.fig{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.time{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.time b{font-family:Cinzel,serif;font-size:clamp(44px,13vw,72px);line-height:1;font-variant-numeric:tabular-nums}
+.time span{color:var(--soft);font-size:15px;margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button[aria-pressed=true]{background:var(--sea);color:#fff}
+label{display:grid;gap:6px;font-weight:700}
+input{min-height:44px;font-size:16px;border-radius:12px;border:2px solid var(--ring);background:var(--card);color:var(--ink);padding:8px 12px}
+.card{background:var(--card);border-radius:18px;padding:20px;border:2px solid var(--ring)}
+.card h2{font-size:24px;margin-bottom:8px}
+.card ol{margin:8px 0 14px;padding-inline-start:22px}
+.card li{margin:4px 0}
+.alarm{border-color:var(--acc);animation:pulse 1.2s ease-in-out 4}
+@keyframes pulse{50%{transform:scale(1.02)}}
+.stats{text-align:center;color:var(--soft);font-size:15px}
+[hidden]{display:none!important}
+</style>
+<div class="wrap">
+<header>
+  <h1 id="title">Привал у таверны</h1>
+  <p id="sub">Время на идеи ограничено. Когда ударит колокол — гильдия ждёт тебя в Порту ⚓</p>
+</header>
+
+<div class="fig" aria-live="polite">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <g id="spokes" stroke="var(--ring)" stroke-width="5" stroke-linecap="round"></g>
+    <circle cx="100" cy="100" r="80" fill="var(--card)" stroke="var(--ring)" stroke-width="12"/>
+    <circle id="arc" cx="100" cy="100" r="80" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"/>
+  </svg>
+  <div class="time"><b id="clock">60:00</b><span id="phase">привал не начат</span></div>
+</div>
+
+<section id="setup" class="ctl" style="flex-direction:column;align-items:stretch">
+  <label>Чем займёшься на привале?
+    <input id="what" placeholder="Например: новая идея для хобби">
+  </label>
+  <div class="chips" id="chips" role="group" aria-label="Длительность привала"></div>
+  <div class="ctl"><button class="main" id="start">Начать привал</button><button id="direct">Сразу в блок</button></div>
+</section>
+
+<section id="running" class="ctl" hidden>
+  <button id="pause">Пауза</button>
+  <button id="more">+10 минут</button>
+  <button id="early">Иду в Порт раньше</button>
+</section>
+
+<section id="quest" class="card" hidden>
+  <h2 id="qtitle">🔔 Колокол гильдии!</h2>
+  <p id="qtext">Привал окончен. Поручение на сегодня:</p>
+  <ol>
+    <li>Открыть «Aeloria Guild Analytics» в Google Таблицах</li>
+    <li>Задания текущего острова (по плану недели)</li>
+    <li>Застрял — лист «Подсказки», сначала ступень 1</li>
+    <li>Записать 1–2 ошибки, которые сделал</li>
+  </ol>
+  <div class="ctl" style="justify-content:flex-start">
+    <button class="main" id="accept">Принял поручение (блок: 2 × 50 мин)</button>
+  </div>
+</section>
+
+<section id="done" class="card" hidden>
+  <h2>⚓ Блок закрыт: +1 XP</h2>
+  <p>Гильдия довольна. Запиши ошибки и отметь блок в вечернем отчёте.</p>
+  <div class="ctl" style="justify-content:flex-start"><button id="reset">Новый привал</button></div>
+</section>
+
+<p class="stats" id="stats"></p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem('guild-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('guild-'+k,JSON.stringify(v))}catch(e){}}};
+const DUR=[30,45,60,90];
+let mins=store.get('mins')||60;
+let st=store.get('state')||{mode:'idle'}; // mode: idle|rest|work|questwait|done; end, left, total, paused
+let actx=null;
+
+$('spokes').innerHTML=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x1=100+Math.cos(a)*86,y1=100+Math.sin(a)*86,x2=100+Math.cos(a)*99,y2=100+Math.sin(a)*99;return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}).join('');
+
+function chips(){$('chips').innerHTML=DUR.map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===mins}">${m} мин</button>`).join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mins=+b.dataset.m;store.set('mins',mins);chips();if(st.mode==='idle')$('clock').textContent=fmt(mins*60000)});
+const savedWhat=store.get('what');if(savedWhat)$('what').value=savedWhat;
+$('what').addEventListener('input',()=>store.set('what',$('what').value));
+
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function bell(times){if(!actx)return;for(let i=0;i<times;i++){const t=actx.currentTime+i*1.1;[1,2.76,5.4].forEach((h,j)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=392*h;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35/(j+1),t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+2.2);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+2.3)})}}
+
+const WORK=50,BREAK=10;
+function begin(mode,m,shift){st={mode,shift:shift||0,total:m*60000,end:Date.now()+m*60000,paused:false,left:0};save();render()}
+function save(){store.set('state',st)}
+function left(){return st.paused?st.left:st.end-Date.now()}
+
+$('start').addEventListener('click',()=>{audio();begin('rest',mins)});
+$('pause').addEventListener('click',()=>{if(st.paused){st.end=Date.now()+st.left;st.paused=false}else{st.left=left();st.paused=true}save();render()});
+$('more').addEventListener('click',()=>{const add=600000;if(st.paused)st.left+=add;else st.end+=add;st.total+=add;st.extra=(st.extra||0)+1;save();render()});
+$('early').addEventListener('click',()=>{audio();finish()});
+$('accept').addEventListener('click',()=>{audio();begin('work',WORK,1)});
+$('direct').addEventListener('click',()=>{audio();begin('work',WORK,1)});
+$('reset').addEventListener('click',()=>{st={mode:'idle'};save();render()});
+
+function finish(){
+  if(st.mode==='rest'){st={mode:'questwait'};bell(3)}
+  else if(st.mode==='work'&&st.shift===1){bell(1);begin('break',BREAK);return}
+  else if(st.mode==='break'){bell(1);begin('work',WORK,2);return}
+  else if(st.mode==='work'){st={mode:'done'};bell(2);const n=(store.get('wins')||0)+1;store.set('wins',n)}
+  save();render();
+}
+
+function render(){
+  const m=st.mode;
+  $('setup').hidden=m!=='idle';$('running').hidden=!(m==='rest'||m==='work'||m==='break');
+  $('quest').hidden=m!=='questwait';$('done').hidden=m!=='done';
+  $('pause').textContent=st.paused?'Дальше':'Пауза';
+  $('more').hidden=m!=='rest';$('early').hidden=m!=='rest';
+  const what=$('what').value||'идеи';
+  if(m==='idle'){$('title').textContent='Привал у таверны';$('sub').textContent='Время на идеи ограничено. Когда ударит колокол — гильдия ждёт тебя в Порту ⚓';$('phase').textContent='привал не начат';$('clock').textContent=fmt(mins*60000);arc(0)}
+  if(m==='rest'){$('title').textContent='Привал';$('sub').textContent=what+(st.extra?` · продлевал ${st.extra} раз — гильдия терпелива, но не бесконечно`:'')}
+  if(m==='work'){$('title').textContent=`Смена ${st.shift} из 2`;$('sub').textContent='Только задания. Идеи — в «Отложено» в ROADMAP.md'}
+  if(m==='break'){$('title').textContent='Перерыв на палубе';$('sub').textContent='Встань, разомнись, попей воды. Потом смена 2'}
+  if(m==='questwait'){$('title').textContent='Колокол гильдии!';$('sub').textContent='Пора в Порт';$('clock').textContent='00:00';$('phase').textContent='привал окончен';arc(1);$('quest').classList.add('alarm')}
+  if(m==='done'){$('title').textContent='Поручение выполнено';$('sub').textContent='Хорошая работа, аналитик';$('clock').textContent='✓';$('phase').textContent='Порт пройден';arc(1)}
+  const w=store.get('wins')||0;$('stats').textContent=w?`Блоков сделано (XP): ${w}`:'';
+  tick();
+}
+function arc(p){$('arc').setAttribute('stroke-dashoffset',String(1000-1000*p))}
+function tick(){
+  if(st.mode!=='rest'&&st.mode!=='work'&&st.mode!=='break')return;
+  const l=left();
+  if(l<=0){finish();return}
+  $('clock').textContent=fmt(l);
+  $('phase').textContent=({rest:'до колокола',work:'до конца смены',break:'до смены 2'})[st.mode]+(st.paused?' · пауза':'');
+  arc(1-l/st.total);
+  document.title=fmt(l)+({rest:' · привал',work:` · смена ${st.shift}`,break:' · перерыв'})[st.mode];
+}
+const timer=setInterval(()=>{if(st.mode==='rest'||st.mode==='work'||st.mode==='break')tick();else document.title='Колокол гильдии'},500);
+chips();render();
+}
+</script>
+</body>
+</html>

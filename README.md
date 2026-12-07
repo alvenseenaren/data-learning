@@ -2,6 +2,7 @@
 My path from IT recruiting (8+ years) to data analytics.
 Notes, solved tasks and small projects — mostly on hiring and HR data.
 ## Structure
+- `learning-system.md` — my study system: schedule, rules, game layer (ranks, reminders), current status
 - `sql/` — solved SQL tasks (SQLBolt, Mode, StrataScratch)
 - `sheets/` — Google Sheets / Excel exercises and dashboards
 - `notes/` — short notes on what I learned
