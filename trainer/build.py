@@ -4,8 +4,9 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
 random.seed(42)
-# Usage: python build.py [test] [--out PATH]
+# Usage: python build.py [test] [demo] [--out PATH]
 TEST = "test" in sys.argv[1:]
+DEMO = "demo" in sys.argv[1:]  # free edition: only the Port island
 OUT = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
 D = dt.date
 ISLANDS = ["Солнечный", "Туманный", "Коралловый", "Драконий", "Лунный"]
@@ -218,6 +219,9 @@ T = [
   f'Фильтр через меню. Сверка: =COUNTIFS({P("C")},"Коралловый",{P("D")},"Рыба")'),
 ]
 
+if DEMO:
+    T = [t for t in T if t[1] == "⚓ Порт"]
+
 # ---------------- WORKBOOK ----------------
 wb = Workbook()
 HDR = PatternFill("solid", fgColor="1F3A5F"); HF = Font(bold=True, color="FFFFFF")
@@ -251,13 +255,15 @@ lines = [
  ("5. Задания «Башни картографа» делаются через меню, без формул.", None),
  ("6. Лист «Ключ» скрыт — не подглядывай, это нечестно по отношению к себе.", None),
  ("", None),
+ *([("🎁 Это бесплатная демо-версия: остров ⚓ Порт, 8 заданий. В полной версии ещё Рынок специй, Гильдия наёмников, Башня картографа и новые острова.", None),
+    ("Понравилось или что-то сломалось? Напиши: [ссылка на форму отзыва]", None), ("", None)] if DEMO else []),
  ("ПРАВИЛО САМОПРОВЕРКИ: части должны сходиться с итогом, % не бывает больше 100, а одно число полезно посчитать двумя способами.", None),
  ("", None),
  ("ШПАРГАЛКА: НАЗВАНИЯ ФУНКЦИЙ", None),
 ]
 for t, _ in lines: ws.append([t])
 ws["A1"].font = Font(bold=True, size=16, color="1F3A5F")
-for r in (4, 14): ws.cell(r, 1).font = Font(bold=True, size=12)
+for r in ((4, 17) if DEMO else (4, 14)): ws.cell(r, 1).font = Font(bold=True, size=12)
 ws.append(["English", "Русский", "Что делает"])
 hr = ws.max_row
 for i in range(1, 4):
@@ -331,7 +337,7 @@ for w in (wh, wsol):
 # Progress
 wp = wb.create_sheet("Прогресс")
 header(wp, ["Остров", "Заданий", "Решено ✅", "Прогресс"], [26, 12, 12, 12])
-isl_list = ["⚓ Порт", "🌶️ Рынок специй", "⚔️ Гильдия наёмников", "🗺️ Башня картографа"]
+isl_list = ["⚓ Порт"] if DEMO else ["⚓ Порт", "🌶️ Рынок специй", "⚔️ Гильдия наёмников", "🗺️ Башня картографа"]
 for j, isl in enumerate(isl_list, start=2):
     wp.append([isl, f'=COUNTIF(Задания!$B$2:$B${len(T)+1},A{j})',
                f'=COUNTIFS(Задания!$B$2:$B${len(T)+1},A{j},Задания!$F$2:$F${len(T)+1},"✅")', f"=IF(B{j}=0,0,C{j}/B{j})"])
@@ -340,6 +346,7 @@ t = len(isl_list) + 2
 wp.append(["ВСЕГО", f"=SUM(B2:B{t-1})", f"=SUM(C2:C{t-1})", f"=IF(B{t}=0,0,C{t}/B{t})"])
 wp.cell(t, 4).number_format = "0%"
 for c in range(1, 5): wp.cell(t, c).font = Font(bold=True)
+if DEMO: wp.append([]); wp.append(["В полной версии: 🌶️ Рынок специй · ⚔️ Гильдия наёмников · 🗺️ Башня картографа"])
 wp.append([]); wp.append(["Скоро откроются: 📜 Архив (VLOOKUP, INDEX+MATCH) · 🛃 Таможня (IF, IFS, AND/OR) · 🌫️ Грязная гавань · 🔭 Обсерватория · 🏛️ Совет гильдии (QUERY)"])
 
 # Data sheets
@@ -351,13 +358,15 @@ def data_sheet(name, cols, widths, data, datecol=1):
     w.auto_filter.ref = None
     return w
 data_sheet("Порт", ["Дата", "Корабль", "Остров", "Груз", "Вес_т", "Экипаж", "Задержка_ч"], [12, 18, 14, 12, 8, 9, 11], port)
-data_sheet("Рынок", ["Дата", "Остров", "Торговец", "Товар", "Кол_во_кг", "Цена_кг", "Выручка"], [12, 14, 16, 12, 11, 9, 10], market)
-data_sheet("Наёмники", ["ID", "Имя", "Источник", "Дата_отклика", "Класс", "Этап", "Запрос_золота"], [8, 20, 18, 13, 11, 15, 14], mercs, datecol=4)
-w = wb.create_sheet("Архив"); header(w, ["ID", "Отряд", "Командир"], [8, 20, 20])
-for r in archive: w.append(r)
+if not DEMO:
+  data_sheet("Рынок", ["Дата", "Остров", "Торговец", "Товар", "Кол_во_кг", "Цена_кг", "Выручка"], [12, 14, 16, 12, 11, 9, 10], market)
+  data_sheet("Наёмники", ["ID", "Имя", "Источник", "Дата_отклика", "Класс", "Этап", "Запрос_золота"], [8, 20, 18, 13, 11, 15, 14], mercs, datecol=4)
+  w = wb.create_sheet("Архив"); header(w, ["ID", "Отряд", "Командир"], [8, 20, 20])
+  for r in archive: w.append(r)
 
 wb.move_sheet("Ключ", offset=10)
 # Default: save next to this script. Override with --out PATH.
 here = os.path.dirname(os.path.abspath(__file__))
-out = OUT or os.path.join(here, "test.xlsx" if TEST else "Aeloria Guild Analytics - Excel Trainer.xlsx")
+out = OUT or os.path.join(here, ("test-demo.xlsx" if DEMO else "test.xlsx") if TEST
+    else "Aeloria - Free Demo (Port).xlsx" if DEMO else "Aeloria Guild Analytics - Excel Trainer.xlsx")
 wb.save(out); print("saved", out, len(T), "tasks")
