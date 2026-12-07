@@ -12,6 +12,8 @@
 | `build.py` | генерирует данные, задания и ключ ответов (Python + openpyxl) |
 | `README.md` | этот файл |
 | `ROADMAP.md` | план развития тренажёра |
+| `RELEASE.md` | план релиза: острова под учёбу, бесплатное демо, метрики спроса, точки решений |
+| `Aeloria - Free Demo (Port).xlsx` | бесплатная демо-версия: только остров Порт |
 
 ## Как играть
 
@@ -45,6 +47,7 @@
 pip install openpyxl
 python build.py                # собирает тренажёр рядом со скриптом
 python build.py test           # test.xlsx с подставленными решениями (для проверки, что все ✅)
+python build.py demo           # бесплатное демо: только Порт
 python build.py --out my.xlsx  # свой путь сохранения
 ```
 
