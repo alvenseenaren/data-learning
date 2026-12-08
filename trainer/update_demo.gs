@@ -190,7 +190,10 @@ function runTrainerUpdate_(write) {
     head.forEach((v, i) => {
       if (String(v).trim() !== oldName) return;
       log.push(sheetName + '!' + sh.getRange(1, i + 1).getA1Notation() + ': «' + oldName + '» → «' + newName + '»');
-      if (write) sh.getRange(1, i + 1).setValue(newName);
+      if (!write) return;
+      try { sh.getRange(1, i + 1).setValue(newName); }
+      catch (e) { missing.push(sheetName + '!' + sh.getRange(1, i + 1).getA1Notation() +
+        ': не смог переименовать (лист превращён в «Таблицу»?), впиши «' + newName + '» руками'); }
     });
   }
 
