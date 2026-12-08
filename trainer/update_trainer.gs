@@ -7,7 +7,8 @@
  * Что НЕ трогает: твои ответы (столбец E), проверку (F), любые твои ячейки и листы.
  * Строки ищутся по номеру задания (P1, R6 …) в столбце A, а не по номеру строки.
  *
- * Запуск: выбери функцию updateTrainer и нажми «Выполнить».
+ * Запуск: в таблице меню «Аэлория → Обновить тексты» (появится после F5),
+ *   или здесь выбери функцию updateTrainer и нажми «Выполнить».
  * Сначала можно запустить previewTrainer: он только покажет, что поменяется.
  *
  * @OnlyCurrentDoc
@@ -434,6 +435,14 @@ const DATA = {
   }
  }
 };
+
+// Меню «Аэлория» в самой таблице: появляется после обновления страницы таблицы (F5).
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Аэлория')
+    .addItem('Предпросмотр обновления', 'previewTrainer')
+    .addItem('Обновить тексты', 'updateTrainer')
+    .addToUi();
+}
 
 function previewTrainer() { runTrainerUpdate_(false); }
 function updateTrainer() { runTrainerUpdate_(true); }
