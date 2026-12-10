@@ -54,3 +54,22 @@ $B$2:$B$241, not $B2:$B241.
 10) Hardcoded name in SUMIFS ("text") instead of a reference to cell J3: after sorting, labels and totals got mismatched.
 
 11) SUBTOTAL over the whole table counts cells, not rows. Use a single column.
+
+
+# Mistakes log3 2026-12-08
+Short learning day
+
+
+From the trainer review
+
+K1: used March instead of May. Copied the formula and forgot to change the month.
+Comparison operator: wrote => instead of >=.
+K5: got the answer through a helper cell instead of a single formula.
+
+From XLOOKUP (X2–X3)
+
+Used ; instead of \ inside curly braces, so the columns stacked vertically instead of side by side.
+Hardcoded the ID as "M-024" instead of referencing cell A1, so the formula didn't update.
+Referenced the answer cell (F9, the name) instead of the ID input cell.
+
+Lesson: all formulas should read from one input cell, not from each other's results.
