@@ -73,3 +73,9 @@ Hardcoded the ID as "M-024" instead of referencing cell A1, so the formula didn'
 Referenced the answer cell (F9, the name) instead of the ID input cell.
 
 Lesson: all formulas should read from one input cell, not from each other's results.
+
+# Mistakes log4 2026-12-08
+2nd part
+X6: solved it in one formula, without a helper cell.
+XLOOKUP is useful, but it has a pitfall: it returns only the first match, while the data may have more rows with the same value.
+FILTER can be used to double-check XLOOKUP
