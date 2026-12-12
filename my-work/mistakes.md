@@ -56,7 +56,7 @@ $B$2:$B$241, not $B2:$B241.
 11) SUBTOTAL over the whole table counts cells, not rows. Use a single column.
 
 
-# Mistakes log3 2026-12-08
+# Mistakes log3 2026-12-09
 Short learning day
 
 
@@ -79,3 +79,13 @@ Lesson: all formulas should read from one input cell, not from each other's resu
 X6: solved it in one formula, without a helper cell.
 XLOOKUP is useful, but it has a pitfall: it returns only the first match, while the data may have more rows with the same value.
 FILTER can be used to double-check XLOOKUP
+
+
+# Mistakes log 2026-12-12
+
+- Always check the keyboard language. Cyrillic М is not the same as Latin M.
+- Check the ranges in COUNTIFS and double-check the criteria.
+- Double-check the bounds: "<=100" and ">=200" instead of ">=100" and "<=200" (K13).
+- When I drag a formula down, check the $ signs.
+
+
