@@ -89,3 +89,23 @@ FILTER can be used to double-check XLOOKUP
 - When I drag a formula down, check the $ signs.
 
 
+# Mistakes log 2026-12-14
+### Sheets functions
+- AVERAGEIF order is (range; criterion; average_range). AVERAGEIFS starts with average_range.
+- No "=" inside a formula, only at the start.
+- The criteria range must be the column with the names, not the numbers.
+- Criteria range and sum range must have the same length (full column, not a short list).
+- Check the whole range: C2:C81, not C41:C81.
+- Always check results against the source data, not against my own formula.
+- Dirty data: LEN finds hidden spaces, TRIM removes them.
+
+### QUERY
+- Commas only between columns: select B, sum(G). No comma before where / group by / order by / pivot / label.
+- Order: select → where → group by → pivot → order by → label.
+- A column next to count() or avg() must also be in group by.
+- count() goes inside select, not at the end.
+- "and" is only for conditions in where.
+- Text in where uses single quotes: 'Маг'.
+- Column letters must be Latin (C), not Cyrillic (С).
+- Sheet names must match exactly (Наёмники with ё).
+
