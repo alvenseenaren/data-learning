@@ -4,8 +4,6 @@ Count(countA)&Unique( You can combine this pair of formulas for more convenient 
 
 For unique numbers we can use just Count with Unique
 
-For all numbers and letters use Count/CountA alone
-
 If we are expecting only numbers and nothing more use only Count. if all data are required we need CountA
 
 
@@ -109,3 +107,10 @@ FILTER can be used to double-check XLOOKUP
 - Column letters must be Latin (C), not Cyrillic (С).
 - Sheet names must match exactly (Наёмники with ё).
 
+## Mistakes log 2026-12-16
+- I wrote group by count(D), but correct is group by D
+- Always re-read the task criteria a few times. Check once more before pressing Enter.
+- First visualise what I really need to see in the result usinq QUERY
+- I forgot the difference between COUNT and COUNTA: COUNT counts only numbers, COUNTA counts all non-empty cells (text too)
+- I wrote desc after group by, but desc works only inside order by: order by sum(G) desc.
+- I didn't check the keyboard layout and typed a Cyrillic "с" instead of a Latin "c".
