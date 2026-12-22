@@ -122,3 +122,9 @@ FILTER can be used to double-check XLOOKUP
 4) Forgot DISTINCT → use SELECT DISTINCT when the task says "without duplicates"
 5) Mixed up ASC/DESC a few times → ASC = smallest first (oldest year, -118 before -87); DESC = biggest first
 6) Sorted by two columns by mistake → the first column in ORDER BY is the main one; the second only breaks ties
+
+
+## Mistakes log 2026-12-22
+- I wanted to find the average years employed that an employeed each role
+- But I got one row because I only used SELECT and FROM and forgot to add GROUP BY
+- GROUP BY is needed if we need more than one row for each group
