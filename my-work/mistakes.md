@@ -125,6 +125,6 @@ FILTER can be used to double-check XLOOKUP
 
 
 ## Mistakes log 2026-12-22
-- I wanted to find the average years employed that an employeed each role
+- I wanted to find the average years employed that for each role
 - But I got one row because I only used SELECT and FROM and forgot to add GROUP BY
-- GROUP BY is needed if we need more than one row for each group
+- GROUP BY is needed if we need one row for each group
