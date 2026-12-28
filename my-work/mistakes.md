@@ -128,3 +128,10 @@ FILTER can be used to double-check XLOOKUP
 - I wanted to find the average years employed that for each role
 - But I got one row because I only used SELECT and FROM and forgot to add GROUP BY
 - GROUP BY is needed if we need one row for each group
+
+
+## 2026-12-28
+
+- WHERE filters rows before grouping. HAVING filters groups after grouping. ORDER BY sorts the result.
+- To count several values in SQL, use `SUM(CASE WHEN status IN ('Hired', 'Offer') THEN 1 ELSE 0 END) AS total`. Use `=` for one value and `IN` for several.
+- In Sheets, use one COUNTIFS for each value and add them with `+`.
