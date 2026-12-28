@@ -135,3 +135,5 @@ FILTER can be used to double-check XLOOKUP
 - WHERE filters rows before grouping. HAVING filters groups after grouping. ORDER BY sorts the result.
 - To count several values in SQL, use `SUM(CASE WHEN status IN ('Hired', 'Offer') THEN 1 ELSE 0 END) AS total`. Use `=` for one value and `IN` for several.
 - In Sheets, use one COUNTIFS for each value and add them with `+`.
+- Used SORTN arguments in SORT. SORT shows all rows, but SORTN shows only the first N rows.
+
